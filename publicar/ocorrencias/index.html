@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Painel de Ocorrências</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: painel institucional de segurança, lido por gestores
+   IDEA a sala de situação da GCM: faixa azul-marinho do portal JOP, mapa de calor e rankings que se filtram ao toque
+   PICTURE evolução mensal empilhada por grupo de natureza, clicável
+   COLOUR branco, tinta marinho #0B1B4A, azul JOP #005AA8, laranja #F5A31A só para destaque; 8 cores de grupo
+   TYPE Poppins 700 (títulos) + Inter
+   LAYOUT laptop: faixa marinho com abas, filtros fixos, achado + KPIs, gráfico grande e ranking ao lado; celular: tudo empilhado */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#08112b);--bg2:light-dark(#f3f6fb,#0d1938);--ink:light-dark(#0B1B4A,#e8eeff);--mut:light-dark(#566790,#9fb0d6);
+--line:light-dark(#dfe5f0,#1f2d55);--navy:#0B1B4A;--azul:light-dark(#005AA8,#4aa3ff);--lar:#F5A31A;--erro:light-dark(#c62828,#ff7b7b);--ok:light-dark(#1d7a3a,#5fd38a);
+--track:light-dark(#eaeef6,#16234a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,'Segoe UI',Arial,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+.gut{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:Poppins,Inter,sans-serif;letter-spacing:-.01em;margin:0}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------- login ---------- */
+#login{min-height:100%;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);background:var(--navy)}
+#login .lado{color:#fff;padding:clamp(32px,6vw,80px);display:flex;flex-direction:column;justify-content:space-between;gap:32px;position:relative;overflow:hidden}
+#login .lado h1{font-size:clamp(32px,4.2vw,52px);line-height:1.05}
+#login .lado p{color:#c6d3f5;max-width:34em;font-size:16px}
+.marca{display:flex;align-items:center;gap:12px;font-weight:700;letter-spacing:.02em}
+.marca i{width:36px;height:36px;border-radius:9px;background:var(--lar);display:grid;place-items:center;color:var(--navy);font-style:normal;font-family:Poppins}
+.logoS{width:min(300px,70%);height:auto}
+.gdg{background:#fff;border-radius:10px;padding:10px 0;margin-top:6px}
+.gdg img{width:min(230px,70%);height:auto;display:block}
+.marca .sep{border-left:1px solid rgba(255,255,255,.35);padding-left:12px}
+@media(max-width:600px){.marca .sep{display:none}}
+.mini{display:grid;grid-template-columns:repeat(24,1fr);gap:3px;max-width:520px}
+.mini span{aspect-ratio:1;border-radius:2px;background:#fff}
+#login form{background:var(--bg);display:flex;flex-direction:column;justify-content:center;padding:clamp(28px,6vw,80px);gap:14px}
+#login form h2{font-size:28px}
+label{font-weight:600;font-size:13px;color:var(--mut)}
+.campo{width:100%;height:48px;border:1.5px solid var(--line);border-radius:10px;padding:0 14px;font-size:16px;background:var(--bg)}
+.campo:focus{outline:none;border-color:var(--azul);box-shadow:0 0 0 3px color-mix(in srgb,var(--azul) 22%,transparent)}
+.btn{height:48px;border-radius:10px;border:0;background:var(--azul);color:#fff;font-weight:700;letter-spacing:.03em;cursor:pointer}
+.btn:hover{filter:brightness(.92)}.btn:disabled{opacity:.6;cursor:wait}
+.btn.sec{background:transparent;color:var(--azul);border:1.5px solid var(--azul)}
+#msg{min-height:22px;color:var(--erro);font-weight:600;font-size:14px}
+.dica{font-size:13px;color:var(--mut);border-top:1px solid var(--line);padding-top:14px}
+.dica code{background:var(--bg2);padding:1px 6px;border-radius:5px;color:var(--ink)}
+@media(max-width:820px){#login{grid-template-columns:1fr}#login .lado{padding-bottom:28px}.mini{display:none}}
+
+/* ---------- app ---------- */
+#app{min-height:100%}
+header{background:var(--navy);color:#fff;position:sticky;top:0;z-index:20;padding-top:env(safe-area-inset-top,0px)}
+.topo{display:flex;align-items:center;gap:16px;min-height:54px;flex-wrap:wrap}
+.topo .esp{flex:1}
+.quem{font-size:13px;color:#c6d3f5;text-align:right;line-height:1.3}
+.quem b{color:#fff;display:block}
+.sair{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:8px;padding:6px 14px;cursor:pointer;font-weight:600;font-size:13px}
+.sair:hover{background:rgba(255,255,255,.12)}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;color:#c6d3f5;text-decoration:none;padding:10px 14px 12px;font-weight:600;font-size:14px;white-space:nowrap;border-bottom:3px solid transparent}
+nav a:hover{color:#fff}nav a.on{color:#fff;border-color:var(--lar)}
+.filtros{background:var(--bg);border-bottom:1px solid var(--line);position:sticky;top:var(--hh,100px);z-index:15}
+.frow{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;padding-block:10px}
+.fx{display:flex;flex-direction:column;gap:3px}
+.fx select,.fx input{height:38px;border:1.5px solid var(--line);border-radius:8px;padding:0 8px;background:var(--bg);font-size:14px;max-width:134px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding-bottom:10px}
+.chips:empty{display:none}
+.chip{display:inline-flex;align-items:center;gap:6px;background:color-mix(in srgb,var(--azul) 12%,var(--bg));color:var(--ink);border:1px solid color-mix(in srgb,var(--azul) 35%,transparent);border-radius:99px;padding:3px 6px 3px 11px;font-size:13px;cursor:pointer}
+.chip b{font-weight:600}.chip span{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--azul);color:#fff;font-size:11px}
+.chip.lim{background:transparent;border-style:dashed}
+#ftog{display:none}
+@media(max-width:760px){#ftog{display:inline-flex}.frow .fx{display:none}.filtros.aberto .frow .fx{display:flex;width:calc(50% - 5px)}.fx select,.fx input{max-width:none;width:100%}}
+main{padding-block:22px 60px}
+.view{display:none}.view.on{display:block;animation:surge .35s ease}
+@keyframes surge{from{opacity:0;transform:translateY(6px)}}
+.achado{font-size:clamp(22px,2.6vw,32px);line-height:1.15;max-width:30em;margin-bottom:6px}
+.sub{color:var(--mut);margin:0 0 20px;max-width:60em}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:22px}
+.kpi{background:var(--bg);padding:14px 16px;box-shadow:0 0 0 1px var(--line)}
+.kpi small{display:block;color:var(--mut);font-size:13px;font-weight:600}
+.kpi strong{display:block;font:700 clamp(24px,2.4vw,30px)/1.15 Poppins,Inter;font-variant-numeric:tabular-nums;margin-top:4px}
+.kpi strong.txt{font-size:clamp(17px,1.6vw,20px);line-height:1.25}
+.kpi em{font-style:normal;font-size:13px;color:var(--mut)}
+.up{color:var(--erro)!important}.down{color:var(--ok)!important}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(12,minmax(0,1fr))}
+.c12{grid-column:span 12}.c8{grid-column:span 8}.c7{grid-column:span 7}.c6{grid-column:span 6}.c5{grid-column:span 5}.c4{grid-column:span 4}
+@media(max-width:980px){.c8,.c7,.c5,.c4{grid-column:span 12}.c6{grid-column:span 6}}
+@media(max-width:680px){.c6{grid-column:span 12}}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:var(--bg)}
+.card h3{font-size:16px;margin-bottom:2px}
+.card .nota{font-size:13px;color:var(--mut);margin:0 0 12px}
+/* barras */
+.bars{display:flex;flex-direction:column;gap:2px}
+.bar{display:grid;grid-template-columns:minmax(0,var(--lw,42%)) minmax(0,1fr) var(--vw,5.6em);align-items:center;gap:10px;padding:4px 6px;border-radius:7px;cursor:pointer;font-size:14px}
+.bar:hover{background:var(--bg2)}
+.bar .k{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .t{height:12px;background:var(--track);border-radius:3px;overflow:hidden}
+.bar .f{display:block;height:100%;width:0;background:var(--c,var(--azul));border-radius:3px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.bar .v{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap;min-width:3.2em;text-align:right}
+.bar .v small{color:var(--mut);font-weight:500;margin-left:4px}
+@media(max-width:680px){#gItem .v small{display:block;margin-left:0;font-size:11px}}
+.bar.sel{background:color-mix(in srgb,var(--azul) 14%,transparent)}.bar.sel .k{font-weight:700}
+.dim .bar:not(.sel){opacity:.45}
+.vazio{color:var(--mut);font-size:14px;padding:16px 0}
+/* colunas mensais */
+.cols{display:flex;align-items:stretch;gap:clamp(4px,1vw,14px);height:280px;padding-top:22px;border-bottom:1px solid var(--line)}
+.col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;cursor:pointer;position:relative}
+.col .pilha{display:flex;flex-direction:column-reverse;border-radius:4px 4px 0 0;overflow:hidden;transition:height .6s cubic-bezier(.2,.8,.2,1);height:0}
+.col .pilha i{display:block;transition:flex-grow .6s;min-height:0}
+.col .tot{position:absolute;left:0;right:0;text-align:center;font-weight:700;font-size:13px;font-variant-numeric:tabular-nums;transition:bottom .6s cubic-bezier(.2,.8,.2,1)}
+.col:hover .pilha{filter:brightness(1.08)}
+.col.fora{opacity:.35}
+.eixo{display:flex;gap:clamp(4px,1vw,14px);font-size:13px;color:var(--mut);padding-top:6px}
+.eixo span{flex:1;text-align:center}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:14px;font-size:13px}
+.leg button{background:none;border:0;padding:2px 0;cursor:pointer;display:inline-flex;align-items:center;gap:6px;color:var(--ink)}
+.leg i{width:11px;height:11px;border-radius:3px;display:inline-block}
+.leg button.off{opacity:.4}
+/* mapa de calor */
+.heat{display:grid;grid-template-columns:44px repeat(24,minmax(0,1fr));gap:2px;font-size:12px}
+.heat .h{color:var(--mut);text-align:center}
+.heat .d{color:var(--mut);font-weight:600;align-self:center}
+.heat .q{aspect-ratio:1.3;border-radius:3px;background:color-mix(in srgb,var(--azul) var(--p,0%),var(--track));transition:background .5s;cursor:pointer}
+.heat .q.sel{outline:2px solid var(--lar);outline-offset:1px}
+.escala{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut);margin-top:10px}
+.escala i{width:120px;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--track),var(--azul))}
+@media(max-width:600px){.heat{grid-template-columns:30px repeat(24,minmax(0,1fr));gap:1px}.heat .h:nth-child(odd){visibility:hidden}}
+.dt{table-layout:fixed;min-width:420px}
+.dt th{text-align:center;cursor:default}
+.dt th:first-child{text-align:left;width:7em}
+.dt td{text-align:center;font-weight:600;font-variant-numeric:tabular-nums;border:2px solid var(--bg);border-radius:6px;cursor:pointer;background:color-mix(in srgb,var(--azul) var(--p,0%),var(--track));transition:background .5s}
+.dt td.esc{color:#fff}
+.dt td.sel{outline:2px solid var(--lar);outline-offset:-2px}
+.dt td.tot{background:transparent;cursor:default;color:var(--mut)}
+.areas{display:grid;grid-template-columns:auto repeat(5,minmax(0,1fr));gap:10px;align-items:stretch;margin-bottom:22px}
+.aq{font:700 15px/1.25 Poppins,Inter;align-self:center;max-width:9em}
+.area{position:relative;text-align:left;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 12px 10px 16px;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:0 8px;transition:background .25s,border-color .25s}
+.area::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:4px;border-radius:0 3px 3px 0;background:var(--ac)}
+.area b{font:700 15px/1.25 Poppins,Inter}.area .an{font:700 18px Poppins;font-variant-numeric:tabular-nums;color:var(--ac)}
+.area small{grid-column:1/-1;color:var(--mut);font-size:12px;line-height:1.3;margin-top:2px}
+.area:hover{border-color:var(--ac)}
+.area.on{background:var(--ac);border-color:var(--ac)}.area.on b,.area.on .an,.area.on small{color:#fff}.area.on::before{background:#fff}
+@media(max-width:1100px){.areas{grid-template-columns:repeat(3,minmax(0,1fr))}.aq{grid-column:1/-1;max-width:none}}
+@media(max-width:600px){.areas{grid-template-columns:repeat(2,minmax(0,1fr))}.area small{display:none}}
+.sub4{font:700 14px Poppins,Inter;margin:18px 0 6px}
+table.est td{vertical-align:middle}
+.bai{display:block;color:var(--mut);font-size:12px}
+.nb{white-space:nowrap}.nb b{font-variant-numeric:tabular-nums;margin-left:8px}
+.mb{display:inline-block;width:80px;height:10px;background:var(--track);border-radius:3px;overflow:hidden;vertical-align:middle}
+.mb i{display:block;height:100%;background:var(--azul);border-radius:3px;transition:width .5s}
+tr.lin.sel td{background:color-mix(in srgb,var(--azul) 14%,transparent);font-weight:600}
+tr.lin.apag{opacity:.5}
+.mais{margin-top:10px;background:none;border:1.5px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:600;font-size:13px;color:var(--azul)}
+details.como{margin-top:14px;font-size:13px;background:var(--bg2);border-left:3px solid var(--lar);border-radius:6px;padding:8px 12px}
+details.como summary{cursor:pointer;font-weight:600}
+details.como p{margin:8px 0 0;color:var(--mut);line-height:1.5}
+@media(max-width:600px){.mb{width:44px}}
+.ler{font-size:12.5px;color:var(--mut);margin:12px 0 0;padding-top:10px;border-top:1px dashed var(--line);line-height:1.45}
+.ler b{color:var(--ink);font-weight:600}
+.dica2{font-size:13px;color:var(--mut);margin:-10px 0 22px;border:0;padding:0}
+.dica b{color:var(--ink)}
+.obs{font-size:13px;color:var(--mut);background:var(--bg2);border-left:3px solid var(--lar);padding:8px 12px;border-radius:6px;margin:12px 0 0}
+.turnos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.turno{background:var(--bg2);border-radius:10px;padding:10px 12px}
+.turno small{color:var(--mut);font-size:12px;display:block}.turno b{font:700 22px Poppins;font-variant-numeric:tabular-nums}
+@media(max-width:520px){.turnos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* tabela */
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;padding:8px 10px;border-bottom:1.5px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.lin{cursor:pointer}tr.lin:hover td{background:var(--bg2)}
+tr.rel td{background:var(--bg2);color:var(--ink);font-size:14px;line-height:1.55}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:1px}
+.pag{display:flex;gap:10px;align-items:center;justify-content:flex-end;margin-top:12px;font-size:14px;color:var(--mut)}
+.pag button{border:1.5px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 12px;cursor:pointer}
+.busca{width:100%;max-width:420px;height:42px;border:1.5px solid var(--line);border-radius:10px;padding:0 14px;background:var(--bg);font-size:16px;margin-bottom:12px}
+.ev{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.ev.LOGIN_OK,.ev.PAINEL_ABERTO{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.ev.LOGIN_FALHA,.ev.BLOQUEADO{background:color-mix(in srgb,var(--erro) 14%,transparent);color:var(--erro)}
+.ev.SAIDA,.ev.SESSAO_EXPIRADA{background:var(--bg2);color:var(--mut)}
+.aviso{background:color-mix(in srgb,var(--lar) 18%,var(--bg));border:1px solid color-mix(in srgb,var(--lar) 50%,transparent);border-radius:10px;padding:10px 14px;font-size:14px;margin-bottom:18px}
+.mapa{position:relative}
+.mapa svg{width:100%;height:auto;max-height:440px;display:block;margin:auto}
+.mapa.grande svg{max-height:560px}
+.mapa path{stroke:var(--bg);stroke-width:1.6;cursor:pointer;transition:fill .5s}
+.mapa path:hover{stroke:var(--ink);stroke-width:2}
+.mapa path.sel{stroke:var(--lar);stroke-width:4}
+.mapa text{font:600 15px Inter,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px;pointer-events:none;text-anchor:middle}
+.mapa text.n{font-weight:700;font-size:17px}
+.modo{display:inline-flex;border:1.5px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:8px}
+.modo button{border:0;background:var(--bg);padding:6px 14px;cursor:pointer;font-weight:600;font-size:13px}
+.modo button.on{background:var(--azul);color:#fff}
+details.sobre{margin-top:28px;border-top:1px solid var(--line);padding-top:16px}
+details.sobre summary{cursor:pointer;font-weight:700;font-family:Poppins}
+details.sobre ul{margin:10px 0 0;padding-left:20px;max-width:60em}
+details.sobre li{margin-bottom:6px}
+@media(max-width:600px){table{font-size:13px}th,td{padding:7px 5px}.hide-m{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<!-- ================= LOGIN ================= -->
+<section id="login">
+  <div class="lado">
+    <img class="logoS" src="logo_seguranca_branco.png" alt="Segurança com Foco em Resultados">
+    <div>
+      <h1>Ocorrências da Guarda Civil Municipal</h1>
+      <p>Painel de acesso restrito com as ocorrências registradas no SINESPCAD pela GCM nos estabelecimentos da Prefeitura de Jaboatão dos Guararapes: furtos, danos, agressões, tumultos e demais atendimentos.</p>
+    </div>
+    <div class="mini" id="miniHeat" aria-hidden="true"></div>
+  </div>
+  <form id="fLogin" autocomplete="on">
+    <h2>Entrar</h2>
+    <div><label for="iLogin">Login</label><input id="iLogin" class="campo" autocomplete="username" autocapitalize="off" spellcheck="false"></div>
+    <div><label for="iSenha">Senha</label><input id="iSenha" class="campo" type="password" autocomplete="current-password"></div>
+    <button class="btn" id="bEntrar" type="submit">ENTRAR</button>
+    <button class="btn sec" id="bLimpar" type="button">LIMPAR CAMPOS</button>
+    <div id="msg" role="alert"></div>
+    <div class="gdg"><img src="logo_gestao_da_gente.png" alt="Gestão da Gente: inteligência de dados a serviço da população"></div>
+    <div class="dica" id="dicaDemo">Demonstração: use <code>demo</code> / <code>jop2026</code> (perfil Ocorrências) ou <code>admin</code> / <code>admin2026</code> (vê também a página Acessos). Cinco senhas erradas em 15 minutos bloqueiam o login por 15 minutos, como no portal atual.</div>
+  </form>
+</section>
+
+<!-- ================= APP ================= -->
+<div id="app" hidden>
+  <header>
+    <div class="topo gut">
+      <div class="marca"><img src="logo_seguranca_branco.png" alt="Segurança com Foco em Resultados" style="height:30px;width:auto"><span class="sep">Ocorrências · GCM</span></div>
+      <span class="esp"></span>
+      <div class="quem"><b id="uNome"></b><span id="uSessao"></span></div>
+      <a class="sair" id="bPortal" href="../#escolher" hidden style="text-decoration:none">Outros painéis</a>
+      <button class="sair" id="bSair" type="button">Sair</button>
+    </div>
+    <nav class="gut" id="nav">
+      <a href="#painel" data-v="painel">Painel</a>
+      <a href="#operacao" data-v="operacao">Equipes e horários</a>
+      <a href="#acessos" data-v="acessos" id="navAcessos" hidden>Acessos</a>
+    </nav>
+  </header>
+  <div class="filtros" id="filtros">
+    <div class="frow gut">
+      <button class="sair" id="ftog" type="button" style="color:var(--ink);border-color:var(--line)">Filtros</button>
+      <div class="fx"><label for="fIni">De</label><select id="fIni"></select></div>
+      <div class="fx"><label for="fFim">Até</label><select id="fFim"></select></div>
+      <div class="fx"><label for="fG">Grupo de natureza</label><select id="fG" data-d="g"></select></div>
+      <div class="fx"><label for="fB">Bairro</label><select id="fB" data-d="b"></select></div>
+      <div class="fx"><label for="fReg">Regional</label><select id="fReg" data-d="reg"></select></div>
+      <div class="fx"><label for="fNat">Natureza</label><select id="fNat" data-d="nat"></select></div>
+      <div class="fx"><label for="fTE">Tipo de estabelecimento</label><select id="fTE" data-d="te"></select></div>
+      <div class="fx"><label for="fEq">Equipe</label><select id="fEq" data-d="eq"></select></div>
+    </div>
+    <div class="chips gut" id="chips"></div>
+  </div>
+
+  <main class="gut">
+    <div class="aviso" id="avisoDemo">Versão de demonstração com a base real de jan a out/2026. Escopo: ocorrências em estabelecimentos da Prefeitura, sem as naturezas fora do foco (regra em Regras_Painel.xlsx).</div>
+
+    <!-- PAINEL (página única) -->
+    <section class="view" id="v-painel">
+      <div class="areas" id="areas" role="group" aria-label="Escolha a área"></div>
+      <p class="dica dica2"><b>Dica:</b> escolha a área acima e, se quiser, clique em qualquer barra, mês, unidade ou bairro do mapa para refinar: tudo na página se ajusta junto. Os filtros escolhidos aparecem como etiquetas abaixo dos campos de filtro; clique na etiqueta para tirar, ou em "Limpar tudo".</p>
+      <h2 class="achado" id="achP"></h2>
+      <p class="sub" id="subP"></p>
+      <div class="kpis" id="kP"></div>
+      <div class="grid">
+        <div class="card c8"><h3>Ocorrências mês a mês</h3><p class="nota">Cores pelo grupo de natureza.</p><div id="gMes"></div><p class="ler"><b>Como ler:</b> cada coluna é um mês e as cores mostram os grupos de natureza; o número no topo é o total do mês. Clique num mês ou num grupo da legenda para filtrar todo o painel. Clique de novo para desfazer.</p></div>
+        <div class="card c4"><h3>O que acontece</h3><p class="nota">Grupos de natureza e as naturezas mais registradas.</p><div class="bars" id="gGrupo" style="--lw:52%"></div>
+          <h4 class="sub4">Naturezas mais frequentes</h4><div class="bars" id="gNat" style="--lw:52%"></div><p class="ler"><b>Como ler:</b> o comprimento da barra é o número de ocorrências, com o percentual sobre o total. Clique num grupo ou numa natureza para filtrar todo o painel. Clique de novo para desfazer.</p></div>
+        <div class="card c7"><h3>Onde acontece: estabelecimentos</h3><p class="nota" id="notaEst"></p><div class="scroll"><table class="est" id="tEst"></table></div><button class="mais" id="maisEst" type="button" hidden></button><p class="ler"><b>Como ler:</b> cada linha é uma unidade da Prefeitura, com o número de ocorrências, a natureza mais comum e o prejuízo estimado. Clique numa unidade para ver só as ocorrências dela em todo o painel. Clique de novo para desfazer.</p></div>
+        <div class="card c5"><h3>Mapa de Jaboatão</h3><p class="nota">Quanto mais escuro, mais ocorrências.</p>
+          <div class="modo" id="modoMapa"><button type="button" data-m="bo" class="on">Bairros</button><button type="button" data-m="reg">Regionais</button></div>
+          <div class="mapa" id="mapaP"></div><p class="nota" id="semMapa" style="margin:8px 0 0"></p><p class="ler"><b>Como ler:</b> passe o mouse sobre a área para ver o número e use Bairros/Regionais para trocar a divisão. Clique numa área para filtrar todo o painel. Clique de novo para desfazer.</p></div>
+        <div class="card c5"><h3>Prejuízo estimado</h3><p class="nota" id="notaPrej"></p><div class="bars" id="gItem" style="--lw:40%;--vw:7em"></div>
+          <details class="como"><summary>Como o valor é estimado</summary><p>O SINESPCAD não registra valor. Na rotina mensal, cada item citado na ocorrência é multiplicado pela quantidade informada e pelo <b>valor unitário de referência</b> do cadastro de itens, baseado em preços de compras governamentais. Exemplo: 2 condensadoras de ar-condicionado × R$ 2.500 = R$ 5.000. Itens recuperados não entram; sem quantidade, conta-se 1; item sem valor no cadastro fica sem valor. É uma referência do tamanho do prejuízo, não o custo real de reposição.</p></details>
+          <p class="ler"><b>Como ler:</b> valor estimado somado de cada item subtraído ou danificado, com as unidades. Clique num item para ver só as ocorrências em que ele aparece. Clique de novo para desfazer.</p></div>
+        <div class="card c7"><h3>As ocorrências</h3><p class="nota" id="notaDet"></p>
+          <input class="busca" id="busca" type="search" placeholder="Ex.: condensadora, USF, Piedade" aria-label="Buscar ocorrências">
+          <div class="scroll"><table id="tDet"></table></div><div class="pag" id="pag"></div>
+          <p class="ler"><b>Como ler:</b> a lista acompanha todos os filtros escolhidos, da mais recente para a mais antiga. Clique numa linha para ver os detalhes (itens, endereço, meio de aviso e, para administradores, o relato); clique no título de uma coluna para reordenar.</p></div>
+      </div>
+    </section>
+
+    <!-- OPERAÇÃO -->
+    <section class="view" id="v-operacao">
+      <div class="areas" id="areasOp" role="group" aria-label="Escolha a área"></div>
+      <h2 class="achado" id="achOp"></h2>
+      <p class="sub">Quem atendeu, como o chamado chegou à Guarda e em que dia e turno foi registrado. A área escolhida vale nas duas abas.</p>
+      <div class="kpis" id="kOp"></div>
+      <div class="grid">
+        <div class="card c7"><h3>Equipe empenhada</h3><p class="nota">Como registrado no SINESPCAD; nomes diferentes da mesma equipe aparecem separados.</p><div class="bars" id="gEq" style="--lw:55%"></div><p class="ler"><b>Como ler:</b> número de ocorrências atendidas por cada equipe. Clique numa equipe para filtrar o painel.</p></div>
+        <div class="card c5"><h3>Meio de aviso</h3><p class="nota">&nbsp;</p><div class="bars" id="gMeio"></div><p class="ler"><b>Como ler:</b> como a ocorrência chegou (telefone, ronda, presencial etc.). Clique num meio para filtrar o painel.</p>
+          <h3 style="margin-top:22px">Grupo de natureza × meio</h3><p class="nota">Participação do telefone em cada grupo.</p><div class="bars" id="gTel" style="--lw:55%;--vw:6em"></div><p class="ler"><b>Como ler:</b> percentual das ocorrências de cada grupo que chegaram por telefone. Este gráfico só mostra a proporção, não filtra.</p></div>
+        <div class="card c12"><h3>Dia da semana × turno</h3><p class="nota">Ocorrências pelo dia e turno registrados. Clique numa célula para filtrar.</p>
+          <div class="scroll"><table class="dt" id="tDT"></table></div>
+          <p class="ler"><b>Como ler:</b> cada célula traz o número de ocorrências naquele dia e turno; quanto mais forte a cor, mais ocorrências. Clique numa célula para filtrar todo o painel. Clique de novo para desfazer.</p>
+          <p class="obs">Atenção: o horário é o do registro no SINESPCAD e nem sempre corresponde ao momento real do fato (por exemplo, um furto descoberto pela manhã pode ter acontecido à noite). Use este quadro como indicação, não como horário exato.</p></div>
+      </div>
+    </section>
+
+    <!-- ACESSOS -->
+    <section class="view" id="v-acessos">
+      <h2 class="achado" id="achAc"></h2>
+      <p class="sub">Registro de cada evento de login e uso do painel, gravado na aba Acessos da planilha JOP_Controle_de_Acessos. As linhas marcadas como exemplo ilustram o formato; as desta sessão são reais.</p>
+      <div class="kpis" id="kAc"></div>
+      <div class="grid">
+        <div class="card c7"><h3>Eventos por dia, últimos 14 dias</h3><p class="nota">Logins válidos em azul, falhas e bloqueios em vermelho.</p><div id="gAcDia"></div><p class="ler"><b>Como ler:</b> cada coluna é um dia; azul são entradas válidas e vermelho, senhas erradas ou bloqueios.</p></div>
+        <div class="card c5"><h3>Logins por usuário</h3><p class="nota">Logins válidos nos últimos 30 dias.</p><div class="bars" id="gAcUser"></div><p class="ler"><b>Como ler:</b> quantas vezes cada usuário entrou no painel nos últimos 30 dias.</p></div>
+        <div class="card c12"><h3>Registro de eventos</h3><p class="nota">Mais recentes primeiro.</p><div class="scroll"><table id="tAc"></table></div><p class="ler"><b>Como ler:</b> cada linha é um evento registrado pelo controle de acesso, do mais recente ao mais antigo.</p></div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script src="mapa_jaboatao.js"></script>
+<script>
+{
+/* ================= CONFIGURAÇÃO ================= */
+const CONFIG = {
+  // Produção: URL do Apps Script do portal (o mesmo do index.html atual) e DEMO:false
+  API: 'https://script.google.com/macros/s/AKfycbyxCI6HMBKEepPhN2TxllZEWUIb144FMfYG8d3qUOhe9Dnkw7nBYIOTLorsUXAQ3TA4Ow/exec',
+  DEMO: false,
+  PAINEL: 'OCORRENCIAS',
+  SESSAO_H: 6, TENTATIVAS: 5, JANELA_MIN: 15
+};
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => Number(n).toLocaleString('pt-BR');
+const brl = n => 'R$ ' + Number(n).toLocaleString('pt-BR', {maximumFractionDigits:0});
+const pct = (a, b) => b ? (a / b * 100).toLocaleString('pt-BR', {maximumFractionDigits:0}) + '%' : '–';
+const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const mesNome = m => MESES[+m.slice(5,7)-1] + '/' + m.slice(2,4);
+const DIAS = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const DIAS_L = ['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+const UA = (navigator.userAgent || '').slice(0, 160);
+const store = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+const CORES = {
+  'Furto, roubo e dano':'#F5A31A','Agressão e ameaça':'#c0392b','Tumulto e ordem pública':'#005AA8',
+  'Apoio e averiguação':'#7d8fb3','Outras':'#8a6d1e'};
+const cor = g => CORES[g] || '#7d8fb3';
+const AREA_DE = {'Estabelecimento de Saúde':'Saúde','Estabelecimento de Ensino':'Educação','Estabelecimento de Assistência':'Assistência Social'};
+const AREAS = [['Saúde','#0F8B8D','USFs, policlínicas e demais unidades'],['Educação','#7b4fa0','escolas e creches'],['Assistência Social','#c98410','CRAS, CREAS e casas de acolhida'],['Outros equipamentos','#005AA8','parques, praças, sedes e demais']];
+const corArea = a => (AREAS.find(x => x[0] === a) || [0, 'var(--azul)'])[1];
+
+/* ================= ACESSO (login, senha, logs) ================= */
+// Demonstração: reproduz no navegador as regras do Apps Script. Produção: tudo acontece no servidor.
+const DEMO_USERS = {
+  demo:  {nome:'Usuária Demonstração', orgao:'SEPOG', paineis:'OCORRENCIAS', ativo:'SIM', admin:false, senha:'jop2026'},
+  admin: {nome:'Administração SEPOG', orgao:'SEPOG', paineis:'AMBOS', ativo:'SIM', admin:true, senha:'admin2026'}
+};
+let LOG = store.get('jop_oc_log') || [];
+function registrar(evento, login, extra) {
+  LOG.push({ts: new Date().toISOString(), login, evento, painel: CONFIG.PAINEL, ua: UA.slice(0, 60), ...extra});
+  store.set('jop_oc_log', LOG.slice(-300));
+}
+function chamar(corpo) {
+  if (CONFIG.DEMO) return demoServidor(corpo);
+  return fetch(CONFIG.API, {method:'POST', redirect:'follow', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({...corpo, ua: UA})}).then(r => r.json());
+}
+async function demoServidor(c) {
+  await new Promise(r => setTimeout(r, 350));
+  const login = String(c.login || '').trim().toLowerCase();
+  if (c.acao === 'autenticar') {
+    const desde = Date.now() - CONFIG.JANELA_MIN * 60000;
+    const falhas = LOG.filter(e => e.login === login && e.evento === 'LOGIN_FALHA' && Date.parse(e.ts) > desde).length;
+    if (falhas >= CONFIG.TENTATIVAS) { registrar('BLOQUEADO', login); return {ok:false, msg:'Login bloqueado por 15 minutos após 5 tentativas.'}; }
+    const u = DEMO_USERS[login];
+    if (!u || u.ativo !== 'SIM' || u.senha !== c.senha) {
+      registrar('LOGIN_FALHA', login);
+      const rest = CONFIG.TENTATIVAS - falhas - 1;
+      return {ok:false, msg: rest > 0 ? `Login ou senha incorretos. Restam ${rest} tentativa${rest>1?'s':''}.` : 'Login bloqueado por 15 minutos após 5 tentativas.'};
+    }
+    registrar('LOGIN_OK', login);
+    const s = {token: Math.random().toString(36).slice(2), login, nome:u.nome, admin:u.admin, expira: Date.now() + CONFIG.SESSAO_H * 3600000,
+      paineis: u.paineis === 'AMBOS' ? [{id:'CRIMINALIDADE'},{id:'OCORRENCIAS'}] : [{id:u.paineis}]};
+    store.set('jop_oc_sessao', s);
+    return {ok:true, ...s};
+  }
+  const s = store.get('jop_oc_sessao');
+  if (!s || s.token !== c.token || Date.now() > s.expira) return {ok:false, msg:'Sessão expirada. Faça login novamente.'};
+  if (c.acao === 'dados') {
+    registrar('PAINEL_ABERTO', s.login);
+    const D = window.DADOS_OCORRENCIAS || await (await fetch('dados_ocorrencias.json')).json();
+    return {ok:true, dados: s.admin ? D : semRelato(D)};
+  }
+  if (c.acao === 'acessos') return s.admin ? {ok:true, log: LOG.concat(exemplos())} : {ok:false, msg:'Sem permissão.'};
+  if (c.acao === 'sair') { registrar('SAIDA', s.login); store.set('jop_oc_sessao', null); return {ok:true}; }
+  return {ok:false, msg:'Ação desconhecida.'};
+}
+// relato só para administradores: o servidor nem envia o texto aos demais perfis
+function semRelato(D) { const i = D.colunas.indexOf('relato'); return {...D, linhas: D.linhas.map(l => { const c = l.slice(); c[i] = ''; return c; })}; }
+function exemplos() { // linhas ilustrativas para a página Acessos
+  const us = ['usuario.saude','usuario.educacao','gcm.coi','sesc.monitoramento','sepog.analista'], out = []; let sd = 7;
+  const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647;
+  for (let d = 13; d >= 0; d--) {
+    const n = Math.floor(rnd() * 5) + (d % 7 > 4 ? 0 : 2);
+    for (let i = 0; i < n; i++) {
+      const u = us[Math.floor(rnd() * us.length)], t = new Date(Date.now() - d * 864e5); t.setHours(8 + Math.floor(rnd() * 10), Math.floor(rnd() * 60));
+      if (rnd() < .18) out.push({ts:t.toISOString(), login:u, evento:'LOGIN_FALHA', painel:'OCORRENCIAS', ua:'Chrome / Windows', ex:1});
+      out.push({ts:t.toISOString(), login:u, evento:'LOGIN_OK', painel:'OCORRENCIAS', ua:'Chrome / Windows', ex:1});
+      out.push({ts:new Date(t.getTime() + 4e4).toISOString(), login:u, evento:'PAINEL_ABERTO', painel:'OCORRENCIAS', ua:'Chrome / Windows', ex:1});
+    }
+  }
+  return out;
+}
+
+let SESSAO = null;
+const msg = t => $('msg').textContent = t || '';
+$('bLimpar').onclick = () => { $('iLogin').value = ''; $('iSenha').value = ''; msg(''); $('iLogin').focus(); };
+$('fLogin').addEventListener('submit', async e => {
+  e.preventDefault(); msg('');
+  const l = $('iLogin').value, s = $('iSenha').value;
+  if (!l.trim() || !s) return msg('Informe login e senha.');
+  $('bEntrar').disabled = true; $('bEntrar').textContent = 'VERIFICANDO…';
+  try {
+    const r = await chamar({acao:'autenticar', login:l, senha:s});
+    if (!r.ok) { msg(r.msg); $('iSenha').value = ''; $('iSenha').focus(); return; }
+    if (!r.paineis.some(p => p.id === CONFIG.PAINEL)) { msg('Seu usuário não possui acesso a este painel.'); chamar({acao:'sair', token:r.token}); return; }
+    SESSAO = r; SESSAO.expira = SESSAO.expira || Date.now() + CONFIG.SESSAO_H * 3600000; guardarSessao(); await abrir();
+  } catch (err) { msg('Falha de comunicação. Tente novamente.'); }
+  finally { $('bEntrar').disabled = false; $('bEntrar').textContent = 'ENTRAR'; }
+});
+async function abrir() {
+  const r = await chamar({acao:'dados', token:SESSAO.token});
+  if (!r.ok) { msg(r.msg); try { sessionStorage.removeItem(CHAVE); } catch (e) {} SESSAO = null; return; }
+  preparar(r.dados);
+  $('login').hidden = true; $('app').hidden = false;
+  $('uNome').textContent = SESSAO.nome;
+  $('navAcessos').hidden = !SESSAO.admin;
+  $('bPortal').hidden = CONFIG.DEMO || !(SESSAO.paineis && SESSAO.paineis.length > 1);
+  $('notaDet').textContent = SESSAO.admin ? 'Busque por número, natureza, unidade, bairro ou palavra do relato.' : 'Busque por número, natureza, unidade, bairro ou item.';
+  $('avisoDemo').hidden = !CONFIG.DEMO;
+  medirTopo(); relogio(); rota();
+}
+// sessão compartilhada com o portal (mesmo site, mesma aba): quem entrou pelo portal não digita a senha de novo
+const CHAVE = 'jop_sessao';
+function guardarSessao() { try { sessionStorage.setItem(CHAVE, JSON.stringify({token:SESSAO.token, login:SESSAO.login, nome:SESSAO.nome, admin:!!SESSAO.admin, expira:SESSAO.expira, paineis:SESSAO.paineis, doPortal:!!SESSAO.doPortal})); } catch (e) {} }
+function lerSessao() { try { const h = JSON.parse(sessionStorage.getItem(CHAVE)); return h && h.token && h.expira > Date.now() ? h : null; } catch (e) { return null; } }
+async function sair(evento) {
+  if (window.__modoChave) { if (window.top !== window) parent.postMessage({tipo: 'jop-sair'}, '*'); else location.replace('../'); return; }
+  const doPortal = SESSAO && SESSAO.doPortal;
+  try { sessionStorage.removeItem(CHAVE); } catch (e) {}
+  try { await chamar({acao:'sair', token:SESSAO && SESSAO.token}); } catch (e) {}
+  if (evento) registrar(evento, SESSAO && SESSAO.login);
+  SESSAO = null; $('app').hidden = true; $('login').hidden = false;
+  $('iSenha').value = ''; msg(evento ? 'Sessão expirada. Faça login novamente.' : ''); location.hash = '';
+  if (doPortal && !CONFIG.DEMO) location.href = '../';
+}
+$('bSair').onclick = () => sair();
+function relogio() {
+  if (!SESSAO) return;
+  const ms = SESSAO.expira - Date.now();
+  if (ms <= 0) return sair('SESSAO_EXPIRADA');
+  $('uSessao').textContent = `sessão expira em ${Math.floor(ms/3600000)}h${String(Math.floor(ms%3600000/60000)).padStart(2,'0')}`;
+  setTimeout(relogio, 30000);
+}
+// sessão ainda válida neste navegador (demo): entra direto
+// Publicação: a página só abre com a chave entregue pelo portal (#k=...). Sem chave, volta ao portal de login.
+const abrirComChave = async (k) => {
+  let b = k.replace(/-/g, '+').replace(/_/g, '/'); while (b.length % 4) b += '=';
+  const chave = await crypto.subtle.importKey('raw', Uint8Array.from(atob(b), c => c.charCodeAt(0)), 'AES-GCM', false, ['decrypt']);
+  const r = await fetch('dados.bin?v=' + Date.now(), {cache: 'no-store'}); if (!r.ok) throw new Error('dados');
+  const buf = new Uint8Array(await r.arrayBuffer());
+  const pl = await crypto.subtle.decrypt({name: 'AES-GCM', iv: buf.slice(0, 12)}, chave, buf.slice(12));
+  return JSON.parse(new TextDecoder().decode(pl));
+};
+const KM = /[#&]k=([A-Za-z0-9_\-]+)/.exec(location.hash), NM = /[#&]n=([^&]*)/.exec(location.hash);
+$('dicaDemo').hidden = true;
+if (KM) {
+  window.__modoChave = true; $('login').hidden = true;
+  history.replaceState(null, '', location.pathname);
+  abrirComChave(KM[1]).then(d => {
+    preparar(d);
+    SESSAO = {nome: NM ? decodeURIComponent(NM[1]) : '', admin: false, expira: Date.now() + CONFIG.SESSAO_H * 3600000};
+    $('app').hidden = false; $('uNome').textContent = SESSAO.nome; $('navAcessos').hidden = true; $('avisoDemo').hidden = true; if ($('bPortal')) $('bPortal').hidden = true;
+    medirTopo(); relogio(); rota();
+  }).catch(() => { document.body.innerHTML = '<p style="font:16px Inter,Arial,sans-serif;padding:40px;color:#142B43">Não foi possível abrir os dados do painel de Ocorrências. Volte ao portal e entre de novo; se continuar, fale com a SEPOG (avaliacaosepom@gmail.com).</p>'; });
+} else { location.replace('../'); }
+
+/* ================= DADOS ================= */
+let R = [], ITENS = {}, MESL = [];
+function preparar(D) {
+  const di = D.dim;
+  R = D.linhas.map(l => {
+    const dt = new Date(l[0] + 'T12:00:00');
+    const o = {d:l[0], m:l[0].slice(0,7), dow:dt.getDay(), hr: l[1] ? +l[1].slice(0,2) : -1, hora:l[1],
+      b:di.bairro[l[2]], lg:di.logradouro[l[3]], tl:di.tipoLocal[l[4]], nat:di.natureza[l[5]], g:di.grupo[l[6]],
+      loc:di.local[l[7]], te:di.tipoEst[l[8]], eq:di.equipe[l[9]], meio:di.meio[l[10]], item:l[11], valor:l[12] || 0, num:l[13], rel:l[14], bo:di.bairroOf[l[15]], reg:di.regional[l[16]]};
+    o.area = AREA_DE[o.te] || 'Outros equipamentos'; return o;
+  });
+  ITENS = {};
+  D.itens.forEach(([n, it, q, v]) => (ITENS[n] = ITENS[n] || []).push({it, q, v}));
+  MESL = [...new Set(R.map(r => r.m))].sort();
+  F.ini = MESL[0]; F.fim = MESL[MESL.length - 1];
+  const opt = (sel, vals, todos) => sel.innerHTML = `<option value="">${todos}</option>` + vals.map(v => `<option>${esc(v)}</option>`).join('');
+  [$('fIni'), $('fFim')].forEach(s => s.innerHTML = MESL.map(m => `<option value="${m}">${mesNome(m)}</option>`).join(''));
+  $('fIni').value = F.ini; $('fFim').value = F.fim;
+  const uniq = k => [...new Set(R.map(r => r[k]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt'));
+  opt($('fG'), Object.keys(CORES).filter(g => R.some(r => r.g === g)), 'Todos');
+  opt($('fB'), uniq('b'), 'Todos'); opt($('fReg'), uniq('reg'), 'Todas'); opt($('fEq'), uniq('eq'), 'Todas'); opt($('fNat'), uniq('nat'), 'Todas'); opt($('fTE'), uniq('te'), 'Todos');
+  miniHeat();
+}
+
+/* ================= FILTROS ================= */
+const F = {ini:'', fim:'', s:{}, dow:null, hr:null, q:''};
+const ROT = {area:'Área', bo:'Bairro (mapa)', reg:'Regional', te:'Tipo de estabelecimento', g:'Grupo', b:'Bairro', tl:'Tipo de local', eq:'Equipe', nat:'Natureza', loc:'Unidade', m:'Mês', meio:'Meio de aviso', lg:'Logradouro', it:'Item'};
+function toggle(dim, v) {
+  if (dim === 'm') { if (F.ini === v && F.fim === v) { F.ini = MESL[0]; F.fim = MESL[MESL.length-1]; } else F.ini = F.fim = v; }
+  else { const s = F.s[dim] = F.s[dim] || new Set(); s.has(v) ? s.delete(v) : s.add(v); if (!s.size) delete F.s[dim]; }
+  atualizar();
+}
+function filtrar(ign) {
+  return R.filter(r => r.m >= F.ini && r.m <= F.fim
+    && Object.entries(F.s).every(([k, s]) => k === ign || (k === 'it' ? (ITENS[r.num] || []).some(x => s.has(x.it)) : s.has(r[k])))
+    && (F.dow === null || r.dow === F.dow) && (F.hr === null || turno(r.hr) === F.hr));
+}
+document.querySelectorAll('.fx select[data-d]').forEach(sel => sel.onchange = () => { if (sel.value) toggle(sel.dataset.d, sel.value); sel.value = ''; });
+$('fIni').onchange = () => { F.ini = $('fIni').value; if (F.fim < F.ini) F.fim = F.ini; atualizar(); };
+$('fFim').onchange = () => { F.fim = $('fFim').value; if (F.ini > F.fim) F.ini = F.fim; atualizar(); };
+$('ftog').onclick = () => { $('filtros').classList.toggle('aberto'); medirTopo(); };
+function chips() {
+  const c = [];
+  if (F.ini !== MESL[0] || F.fim !== MESL[MESL.length-1]) c.push(['per', '', 'Período', F.ini === F.fim ? mesNome(F.ini) : mesNome(F.ini) + ' a ' + mesNome(F.fim)]);
+  Object.entries(F.s).forEach(([k, s]) => s.forEach(v => c.push([k, v, ROT[k], v])));
+  if (F.dow !== null) c.push(['dow', '', 'Dia', DIAS_L[F.dow]]);
+  if (F.hr !== null) c.push(['hr', '', 'Turno', F.hr]);
+  $('chips').innerHTML = c.map(([k, v, r, t]) => `<button class="chip" data-k="${k}" data-v="${esc(v)}" type="button">${r}: <b>${esc(t)}</b><span>✕</span></button>`).join('')
+    + (c.length ? '<button class="chip lim" data-k="tudo" type="button">Limpar tudo</button>' : '');
+  $('chips').querySelectorAll('.chip').forEach(b => b.onclick = () => {
+    const k = b.dataset.k;
+    if (k === 'tudo') { F.s = {}; F.dow = F.hr = null; F.ini = MESL[0]; F.fim = MESL[MESL.length-1]; }
+    else if (k === 'per') { F.ini = MESL[0]; F.fim = MESL[MESL.length-1]; }
+    else if (k === 'dow') F.dow = null; else if (k === 'hr') F.hr = null;
+    else { F.s[k].delete(b.dataset.v); if (!F.s[k].size) delete F.s[k]; }
+    atualizar();
+  });
+  $('ftog').textContent = c.length ? `Filtros (${c.length})` : 'Filtros';
+  medirTopo();
+}
+function medirTopo() { document.documentElement.style.setProperty('--hh', document.querySelector('header').offsetHeight + 'px'); }
+window.addEventListener('resize', medirTopo);
+
+/* ================= COMPONENTES ================= */
+function contar(rows, key) { const m = new Map(); rows.forEach(r => { const k = typeof key === 'function' ? key(r) : r[key]; if (k) m.set(k, (m.get(k) || 0) + 1); }); return [...m].sort((a, b) => b[1] - a[1]); }
+// barras horizontais com atualização suave (mantém os elementos e anima a largura)
+function barras(el, pares, opt = {}) {
+  const {dim, total, lim, cores, fv} = opt;
+  const lista = lim ? pares.slice(0, lim) : pares, max = Math.max(1, ...lista.map(p => p[1]));
+  if (!lista.length) { el.innerHTML = '<div class="vazio">Sem ocorrências neste recorte.</div>'; return; }
+  el.querySelector('.vazio')?.remove();
+  const velhos = new Map([...el.children].map(c => [c.dataset.k, c]));
+  const sel = dim && F.s[dim];
+  el.classList.toggle('dim', !!(sel && sel.size));
+  lista.forEach(([k, v, extra]) => {
+    let row = velhos.get(k);
+    if (!row) {
+      row = document.createElement('div'); row.className = 'bar'; row.dataset.k = k; row.title = k;
+      row.innerHTML = '<span class="k"></span><span class="t"><span class="f"></span></span><span class="v"></span>';
+      row.querySelector('.k').textContent = k;
+      if (dim) row.onclick = () => toggle(dim, k); else row.style.cursor = 'default';
+    }
+    velhos.delete(k); el.appendChild(row);
+    row.classList.toggle('sel', !!(sel && sel.has(k)));
+    const f = row.querySelector('.f');
+    if (cores) f.style.setProperty('--c', cores(k));
+    requestAnimationFrame(() => f.style.width = (v / max * 100) + '%');
+    row.querySelector('.v').innerHTML = (fv ? fv(v) : fmt(v)) + (extra ? `<small>${esc(extra)}</small>` : total ? `<small>${pct(v, total)}</small>` : '');
+  });
+  velhos.forEach(c => c.remove());
+}
+function kpis(el, itens) {
+  el.innerHTML = itens.map(([r, v, e, cls]) => `<div class="kpi"><small>${r}</small><strong class="${cls || ''}">${v}</strong>${e ? `<em class="${cls || ''}">${e}</em>` : ''}</div>`).join('');
+}
+function variacao(rows) {
+  const ms = MESL.filter(m => m >= F.ini && m <= F.fim);
+  if (ms.length < 2) return null;
+  const a = ms[ms.length-1], b = ms[ms.length-2], na = rows.filter(r => r.m === a).length, nb = rows.filter(r => r.m === b).length;
+  return {a, b, na, nb, v: nb ? (na - nb) / nb * 100 : 0};
+}
+const turno = h => h < 0 ? null : h < 6 ? 'Madrugada' : h < 12 ? 'Manhã' : h < 18 ? 'Tarde' : 'Noite';
+
+/* ================= MAPA ================= */
+let modoMapa = 'bo';
+document.querySelectorAll('#modoMapa button').forEach(b => b.onclick = () => {
+  modoMapa = b.dataset.m; document.querySelectorAll('#modoMapa button').forEach(x => x.classList.toggle('on', x === b)); atualizar(); });
+const titulo = t => t.toLowerCase().replace(/(^|\s)(\S)/g, (m, a, c) => a + c.toUpperCase()).replace(/ D(a|e|o)s? /g, m => m.toLowerCase());
+function mapa(el, rows, modo) {
+  const M = window.MAPA_JABOATAO; if (!M) { el.innerHTML = '<div class="vazio">Mapa indisponível.</div>'; return; }
+  const regDe = {}; M.bairros.forEach(b => regDe[b.b] = 'Regional ' + b.r.match(/\d/)[0] + ' - ' + titulo(b.r.split(' - ')[1]));
+  const cont = {}; rows.forEach(r => { const k = modo === 'reg' ? r.reg : r.bo; if (k) cont[k] = (cont[k] || 0) + 1; });
+  const chave = b => modo === 'reg' ? regDe[b.b] : b.b, max = Math.max(1, ...Object.values(cont));
+  if (!el.querySelector('svg')) {
+    el.innerHTML = `<svg viewBox="-10 -10 ${M.w + 20} ${M.h + 20}" role="img" aria-label="Mapa de Jaboatão dos Guararapes">${M.bairros.map(b => `<path d="${b.d}" data-b="${esc(b.b)}"><title></title></path>`).join('')}<g class="rot"></g></svg>`;
+    el.querySelectorAll('path').forEach(p => p.onclick = () => { const b = M.bairros.find(x => x.b === p.dataset.b); el.dataset.modo === 'reg' ? toggle('reg', regDe[b.b]) : toggle('bo', b.b); });
+  }
+  el.dataset.modo = modo;
+  const sel = F.s[modo];
+  el.querySelectorAll('path').forEach(p => {
+    const b = M.bairros.find(x => x.b === p.dataset.b), k = chave(b), v = cont[k] || 0;
+    p.style.fill = v ? `color-mix(in srgb, var(--azul) ${15 + v / max * 85}%, var(--track))` : 'var(--track)';
+    p.classList.toggle('sel', !!(sel && sel.has(k)));
+    p.querySelector('title').textContent = `${titulo(b.b)} (${regDe[b.b]}): ${modo === 'reg' ? 'regional com ' : ''}${v} ocorrência${v !== 1 ? 's' : ''}`;
+  });
+  const rot = el.querySelector('.rot'); let h = '';
+  if (modo === 'reg') {
+    const grp = {}; M.bairros.forEach(b => { const k = regDe[b.b]; (grp[k] = grp[k] || []).push(b); });
+    Object.entries(grp).forEach(([k, bs]) => { const big = bs.reduce((a, b) => (b.pop || 0) > (a.pop || 0) ? b : a);
+      h += `<text x="${big.c[0]}" y="${big.c[1] - 8}">${esc(k.split(' - ')[1])}</text><text class="n" x="${big.c[0]}" y="${big.c[1] + 12}">${cont[k] || 0}</text>`; });
+  } else M.bairros.forEach(b => { const v = cont[b.b]; if (v) h += `<text class="n" x="${b.c[0]}" y="${b.c[1] + 6}">${v}</text>`; });
+  rot.innerHTML = h;
+}
+
+/* ================= PÁGINAS ================= */
+let verTodosEst = false;
+function areaAtual() { const s = F.s.area; return s && s.size === 1 ? [...s][0] : null; }
+function vAreas(el = $('areas')) {
+  const base = filtrar('area'), a0 = areaAtual();
+  const bt = [['', 'var(--ink)', 'visão de toda a Prefeitura', base.length], ...AREAS.map(([a, c, d]) => [a, c, d, base.filter(r => r.area === a).length])];
+  el.innerHTML = '<span class="aq">Qual área você acompanha?</span>' + bt.map(([a, c, d, n]) =>
+    `<button type="button" class="area ${(a || null) === a0 && !(F.s.area && F.s.area.size > 1) ? 'on' : ''}" data-a="${esc(a)}" style="--ac:${c}"><b>${a || 'Todas as áreas'}</b><span class="an">${fmt(n)}</span><small>${d}</small></button>`).join('');
+  el.querySelectorAll('.area').forEach(b => b.onclick = () => {
+    const a = b.dataset.a; if (a) F.s.area = new Set([a]); else delete F.s.area; delete F.s.loc; verTodosEst = false; pagina = 0; atualizar(); });
+}
+function vPainel() {
+  vAreas();
+  const rows = filtrar(), n = rows.length, ms = MESL.filter(m => m >= F.ini && m <= F.fim), a0 = areaAtual();
+  const gr = contar(rows, 'g'), va = variacao(rows), nat = contar(rows, 'nat');
+  const eq = rows.filter(r => r.loc && r.loc !== 'Não informado'), le = contar(eq, 'loc');
+  const prej = rows.reduce((s, r) => s + r.valor, 0), frd = rows.filter(r => r.g === 'Furto, roubo e dano').length;
+  const quem = a0 ? a0 + ': ' : '';
+  $('achP').textContent = !n ? 'Nenhuma ocorrência no recorte escolhido' :
+    le.length === 1 ? `${quem}${fmt(n)} ocorrência${n > 1 ? 's' : ''} em ${le[0][0]}` :
+    `${quem}${fmt(n)} ocorrência${n > 1 ? 's' : ''} em ${fmt(le.length)} unidades` + (le[0] && le[0][1] >= 3 && le[0][1] > le[1][1] ? `; ${le[0][0]} é a que mais registrou (${fmt(le[0][1])})` : le[0] && le[0][1] <= 2 ? `; nenhuma unidade passou de ${le[0][1]} registro${le[0][1] > 1 ? 's' : ''}` : '');
+  $('subP').textContent = !n ? '' : `${ms.length > 1 ? mesNome(ms[0]) + ' a ' + mesNome(ms[ms.length-1]) : mesNome(ms[0])}. Natureza mais comum: ${nat[0][0].toLowerCase()} (${pct(nat[0][1], n)}). ` +
+    (prej ? `Prejuízo estimado de ${brl(prej)} em itens subtraídos ou danificados.` : 'Sem prejuízo estimado registrado.');
+  kpis($('kP'), [
+    ['Ocorrências', fmt(n), `média de ${fmt(Math.round(n / ms.length))} por mês`],
+    ['Unidades atingidas', fmt(le.length), le.length ? (eq.length / le.length).toLocaleString('pt-BR', {maximumFractionDigits:1}) + ' ocorrências por unidade' : ''],
+    ['Furtos, roubos e danos', fmt(frd), pct(frd, n) + ' do total'],
+    ['Prejuízo estimado', brl(prej), 'quantidade × valor de referência'],
+    ['Último mês', va ? fmt(va.na) : '–', va ? (Math.round(va.v) === 0 ? `= ${mesNome(va.b)}` : `${va.v > 0 ? '▲' : '▼'} ${Math.abs(va.v).toFixed(0)}% vs ${mesNome(va.b)}`) : '', va && Math.round(va.v) ? (va.v > 0 ? 'up' : 'down') : '']]);
+  // colunas mensais empilhadas
+  const todos = MESL, rAll = filtrar('m'), oculto = F.s.g;
+  const porMes = todos.map(m => { const rr = rAll.filter(r => r.m === m); return {m, n: rr.length, g: contar(rr, 'g')}; });
+  const max = Math.max(1, ...porMes.map(p => p.n));
+  const box = $('gMes');
+  if (!box.firstChild) box.innerHTML = '<div class="cols"></div><div class="eixo"></div><div class="leg"></div>';
+  const cols = box.querySelector('.cols');
+  if (cols.children.length !== todos.length) {
+    cols.innerHTML = todos.map(m => `<div class="col" data-m="${m}"><span class="tot"></span><div class="pilha">${Object.keys(CORES).map(g => `<i style="background:${cor(g)}" data-g="${esc(g)}"></i>`).join('')}</div></div>`).join('');
+    box.querySelector('.eixo').innerHTML = todos.map(m => `<span>${MESES[+m.slice(5)-1]}</span>`).join('');
+    cols.querySelectorAll('.col').forEach(c => c.onclick = () => toggle('m', c.dataset.m));
+  }
+  porMes.forEach((p, i) => {
+    const c = cols.children[i], h = p.n / max * 100;
+    c.classList.toggle('fora', p.m < F.ini || p.m > F.fim);
+    c.title = `${mesNome(p.m)}: ${p.n} ocorrências`;
+    c.querySelector('.tot').textContent = p.n || '';
+    requestAnimationFrame(() => { c.querySelector('.pilha').style.height = h + '%'; c.querySelector('.tot').style.bottom = `calc(${h}% + 2px)`; });
+    const gm = Object.fromEntries(p.g);
+    c.querySelectorAll('i').forEach(x => x.style.flexGrow = gm[x.dataset.g] || 0);
+  });
+  box.querySelector('.leg').innerHTML = Object.keys(CORES).filter(g => R.some(r => r.g === g)).map(g =>
+    `<button type="button" data-g="${esc(g)}" class="${oculto && !oculto.has(g) ? 'off' : ''}"><i style="background:${cor(g)}"></i>${esc(g)}</button>`).join('');
+  box.querySelectorAll('.leg button').forEach(b => b.onclick = () => toggle('g', b.dataset.g));
+  barras($('gGrupo'), gr, {dim:'g', total:n, cores:cor});
+  barras($('gNat'), nat, {dim:'nat', total:n, lim:8, cores: k => cor(R.find(r => r.nat === k).g)});
+  // estabelecimentos
+  const selL = F.s.loc, baseL = filtrar('loc').filter(r => r.loc && r.loc !== 'Não informado'), lt = contar(baseL, 'loc');
+  const mxl = Math.max(1, ...lt.map(p => p[1])), lim = verTodosEst ? lt.length : 10;
+  $('notaEst').textContent = `${fmt(lt.length)} unidade${lt.length !== 1 ? 's' : ''} com registro${a0 ? ' em ' + a0 : ''}, da que mais teve ocorrências para a que menos teve.`;
+  $('tEst').innerHTML = '<thead><tr><th>Unidade</th><th>Ocorrências</th><th class="hide-m">Natureza mais comum</th><th style="text-align:right">Prejuízo est.</th></tr></thead><tbody>' +
+    lt.slice(0, lim).map(([l, v]) => { const rr = baseL.filter(r => r.loc === l), nt = contar(rr, 'nat')[0], pv = rr.reduce((s, r) => s + r.valor, 0), te = rr[0].area;
+      return `<tr class="lin ${selL && selL.has(l) ? 'sel' : ''} ${selL && !selL.has(l) ? 'apag' : ''}" data-l="${esc(l)}"><td><span class="tag" style="background:${corArea(te)}"></span>${esc(l)}<small class="bai">${esc(rr[0].b)}</small></td>` +
+        `<td class="nb"><span class="mb"><i style="width:${v / mxl * 100}%"></i></span><b>${v}</b></td><td class="hide-m">${esc(nt[0])}${rr.length > 1 && nt[1] > 1 ? ` <small style="color:var(--mut)">(${nt[1]})</small>` : ''}</td><td class="n">${pv ? brl(pv) : '–'}</td></tr>`; }).join('') + '</tbody>';
+  $('tEst').querySelectorAll('tr.lin').forEach(tr => tr.onclick = () => toggle('loc', tr.dataset.l));
+  $('maisEst').hidden = lt.length <= 10;
+  $('maisEst').textContent = verTodosEst ? 'Mostrar só as 10 primeiras' : `Ver todas as ${lt.length} unidades`;
+  $('maisEst').onclick = () => { verTodosEst = !verTodosEst; vPainel(); };
+  // mapa
+  mapa($('mapaP'), rows, modoMapa);
+  const sm = rows.filter(r => !r.bo).length; $('semMapa').textContent = sm ? `${sm} ocorrência${sm > 1 ? 's' : ''} sem bairro localizável no mapa.` : '';
+  // prejuízo
+  const its = new Map(); let un = 0;
+  rows.forEach(r => (ITENS[r.num] || []).forEach(x => { const o = its.get(x.it) || {v:0, q:0}; o.v += x.v; o.q += x.q; un += x.q; its.set(x.it, o); }));
+  const casos = rows.filter(r => r.valor).length;
+  $('notaPrej').textContent = casos ? `${brl(prej)} em ${fmt(casos)} ocorrência${casos > 1 ? 's' : ''} com itens (${fmt(un)} unidade${un > 1 ? 's' : ''}). Por item:` : 'Nenhum item subtraído ou danificado neste recorte.';
+  barras($('gItem'), [...its].sort((a, b) => b[1].v - a[1].v).map(([k, o]) => [k, o.v, `${o.q} un.`]), {dim:'it', fv: brl, lim:10});
+  vDet();
+}
+function vOp() {
+  vAreas($('areasOp'));
+  { const rr = filtrar(), eqs = new Set(rr.map(r => r.eq).filter(e => e && e !== 'Não informado')), tel = rr.filter(r => r.meio === 'Telefone').length, tn = contar(rr.filter(r => r.hr >= 0), r => turno(r.hr));
+    kpis($('kOp'), [['Ocorrências', fmt(rr.length)], ['Equipes empenhadas', fmt(eqs.size), 'equipes diferentes no registro'], ['Chegaram por telefone', pct(tel, rr.length), fmt(tel) + ' ocorrências'], ['Turno com mais registros', tn[0] ? tn[0][0] : '–', tn[0] ? pct(tn[0][1], rr.length) + ' das ocorrências' : '', 'txt']]); }
+  const rows = filtrar(), n = rows.length, eq = contar(rows, 'eq'), me = contar(rows, 'meio'), e1 = eq.find(p => p[0] !== 'Não informado') || ['–', 0];
+  $('achOp').textContent = n ? `${areaAtual() ? areaAtual() + ': ' : ''}${e1[0]} atendeu ${pct(e1[1], n)} das ocorrências; ${pct((me.find(p => p[0] === 'Telefone') || [0,0])[1], n)} chegaram por telefone` : 'Nenhuma ocorrência no recorte escolhido';
+  barras($('gEq'), eq, {dim:'eq', total:n, lim:16});
+  barras($('gMeio'), me, {dim:'meio', total:n});
+  const TUR = ['Madrugada','Manhã','Tarde','Noite'], ORD = [1,2,3,4,5,6,0];
+  const base = R.filter(r => r.hr >= 0 && r.m >= F.ini && r.m <= F.fim && Object.entries(F.s).every(([k, st]) => k === 'it' ? (ITENS[r.num] || []).some(x => st.has(x.it)) : st.has(r[k])));
+  const cel = (d, t) => base.filter(r => r.dow === d && turno(r.hr) === t).length;
+  const mxc = Math.max(1, ...ORD.flatMap(d => TUR.map(t => cel(d, t))));
+  $('tDT').innerHTML = '<thead><tr><th></th>' + TUR.map((t, i) => `<th>${t}<br><small style="font-weight:500">${['0h–6h','6h–12h','12h–18h','18h–24h'][i]}</small></th>`).join('') + '<th>Total</th></tr></thead><tbody>' +
+    ORD.map(d => '<tr><th>' + DIAS_L[d] + '</th>' + TUR.map(t => { const v = cel(d, t), p = v ? 12 + v / mxc * 88 : 0;
+      return `<td data-d="${d}" data-t="${t}" style="--p:${p}%" class="${p > 55 ? 'esc' : ''} ${F.dow === d && F.hr === t ? 'sel' : ''}">${v || ''}</td>`; }).join('') +
+      `<td class="tot">${base.filter(r => r.dow === d).length}</td></tr>`).join('') +
+    '<tr><th>Total</th>' + TUR.map(t => `<td class="tot">${base.filter(r => turno(r.hr) === t).length}</td>`).join('') + `<td class="tot">${base.length}</td></tr></tbody>`;
+  $('tDT').querySelectorAll('td[data-d]').forEach(td => td.onclick = () => { const d = +td.dataset.d, t = td.dataset.t;
+    if (F.dow === d && F.hr === t) F.dow = F.hr = null; else { F.dow = d; F.hr = t; } atualizar(); });
+  barras($('gTel'), contar(rows, 'g').map(([g, v]) => [g, rows.filter(r => r.g === g && r.meio === 'Telefone').length / v * 100, `de ${v}`]), {fv: v => v.toFixed(0) + '%', cores: cor});
+}
+let pagina = 0, ordem = {k:'d', dir:-1};
+$('busca').addEventListener('input', () => { F.q = $('busca').value; pagina = 0; vDet(); });
+function vDet() {
+  const q = F.q.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  let rows = filtrar();
+  if (q) rows = rows.filter(r => [r.num, r.nat, r.b, r.loc, r.lg, r.rel, r.item, r.eq].join(' ').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(q));
+  rows.sort((a, b) => ordem.k === 'valor' ? ordem.dir * (a.valor - b.valor) : ordem.dir * String(a[ordem.k] + (a.hora || '')).localeCompare(String(b[ordem.k] + (b.hora || '')), 'pt'));
+  const P = 10, pg = rows.slice(pagina * P, pagina * P + P), cols = [['d','Data'],['nat','Natureza'],['loc','Unidade'],['valor','Prejuízo est.']];
+  $('tDet').innerHTML = '<thead><tr>' + cols.map(([k, t], i) => `<th data-k="${k}" class="${i === 3 ? 'hide-m' : ''}" ${i === 3 ? 'style="text-align:right"' : ''}>${t}${ordem.k === k ? (ordem.dir > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('') + '</tr></thead><tbody>' +
+    (pg.length ? '' : '<tr><td colspan="4" class="vazio">Nenhuma ocorrência encontrada.</td></tr>') +
+    pg.map((r, i) => `<tr class="lin" data-i="${i}"><td class="n" style="text-align:left">${r.d.split('-').reverse().join('/')}</td><td><span class="tag" style="background:${cor(r.g)}"></span>${esc(r.nat)}</td><td>${esc(r.loc || r.tl)}<small class="bai">${esc(r.b)}</small></td><td class="n hide-m">${r.valor ? brl(r.valor) : ''}</td></tr>`).join('') + '</tbody>';
+  $('tDet').querySelectorAll('th').forEach(th => th.onclick = () => { ordem = {k: th.dataset.k, dir: ordem.k === th.dataset.k ? -ordem.dir : (th.dataset.k === 'd' ? -1 : 1)}; vDet(); });
+  ligarRelato($('tDet'), pg, 4);
+  const np = Math.max(1, Math.ceil(rows.length / P));
+  $('pag').innerHTML = `<span>${fmt(rows.length)} ocorrência${rows.length !== 1 ? 's' : ''} · página ${pagina + 1} de ${np}</span><button type="button" id="pAnt" ${pagina ? '' : 'disabled'}>Anterior</button><button type="button" id="pPro" ${pagina < np - 1 ? '' : 'disabled'}>Próxima</button>`;
+  $('pAnt').onclick = () => { pagina--; vDet(); }; $('pPro').onclick = () => { pagina++; vDet(); };
+}
+function ligarRelato(tab, lista, span) {
+  tab.querySelectorAll('tr.lin').forEach(tr => tr.onclick = () => {
+    const prox = tr.nextElementSibling;
+    if (prox && prox.classList.contains('rel')) return prox.remove();
+    const r = lista[+tr.dataset.i], x = document.createElement('tr'); x.className = 'rel';
+    x.innerHTML = `<td colspan="${span}"><b>${esc(r.num)}</b> · ${esc(r.nat)} · <b>${esc(r.loc || 'Estabelecimento não informado')}</b> (${esc(r.lg)}, ${esc(r.b)}) · aviso por ${esc(r.meio)}${SESSAO && SESSAO.admin ? '<br>' + esc(r.rel || 'Sem relato.') : ''}${r.item ? `<br><b>Itens:</b> ${esc(r.item)}${r.valor ? ' · valor estimado ' + brl(r.valor) : ''}` : ''}</td>`;
+    tr.after(x);
+  });
+}
+async function vAc() {
+  const r = await chamar({acao:'acessos', token: SESSAO.token});
+  if (!r.ok) { $('achAc').textContent = r.msg; return; }
+  const log = r.log.sort((a, b) => b.ts.localeCompare(a.ts)), d30 = Date.now() - 30 * 864e5;
+  const ok = log.filter(e => e.evento === 'LOGIN_OK' && Date.parse(e.ts) > d30), fal = log.filter(e => e.evento === 'LOGIN_FALHA' && Date.parse(e.ts) > d30);
+  const blq = log.filter(e => e.evento === 'BLOQUEADO' && Date.parse(e.ts) > d30);
+  const us = new Set(ok.map(e => e.login));
+  $('achAc').textContent = `${fmt(ok.length)} logins válidos de ${us.size} usuários nos últimos 30 dias`;
+  kpis($('kAc'), [['Logins válidos', fmt(ok.length), '30 dias'], ['Usuários ativos', fmt(us.size)], ['Senhas erradas', fmt(fal.length), pct(fal.length, fal.length + ok.length) + ' das tentativas', fal.length ? 'up' : ''], ['Bloqueios', fmt(blq.length), '5 erros em 15 min', blq.length ? 'up' : '']]);
+  const dias = Array.from({length:14}, (_, i) => { const d = new Date(Date.now() - (13 - i) * 864e5); return d.toISOString().slice(0, 10); });
+  const cont = (d, evs) => log.filter(e => e.ts.slice(0, 10) === d && evs.includes(e.evento)).length;
+  const mx = Math.max(1, ...dias.map(d => cont(d, ['LOGIN_OK']) + cont(d, ['LOGIN_FALHA','BLOQUEADO'])));
+  $('gAcDia').innerHTML = `<div class="cols" style="height:200px">${dias.map(d => { const a = cont(d, ['LOGIN_OK']), b = cont(d, ['LOGIN_FALHA','BLOQUEADO']), h = (a + b) / mx * 100;
+    return `<div class="col" style="cursor:default" title="${d.split('-').reverse().join('/')}: ${a} logins, ${b} falhas"><span class="tot" style="bottom:calc(${h}% + 2px)">${a + b || ''}</span><div class="pilha" style="height:${h}%"><i style="flex-grow:${a};background:var(--azul)"></i><i style="flex-grow:${b};background:var(--erro)"></i></div></div>`; }).join('')}</div>
+    <div class="eixo">${dias.map((d, i) => `<span>${i % 2 ? '' : d.slice(8) + '/' + d.slice(5, 7)}</span>`).join('')}</div>`;
+  barras($('gAcUser'), contar(ok, 'login'));
+  $('tAc').innerHTML = '<thead><tr><th>Data e hora</th><th>Login</th><th>Evento</th><th class="hide-m">Painel</th><th class="hide-m">Navegador</th></tr></thead><tbody>' +
+    log.slice(0, 60).map(e => `<tr><td class="n" style="text-align:left">${new Date(e.ts).toLocaleString('pt-BR', {dateStyle:'short', timeStyle:'short'})}</td><td>${esc(e.login)}${e.ex ? ' <small style="color:var(--mut)">exemplo</small>' : ''}</td><td><span class="ev ${esc(e.evento)}">${esc(e.evento)}</span></td><td class="hide-m">${esc(e.painel)}</td><td class="hide-m">${esc(e.ua)}</td></tr>`).join('') + '</tbody>';
+}
+
+/* ================= ROTEAMENTO ================= */
+const VIEWS = {painel:vPainel, operacao:vOp, acessos:vAc};
+let atual = 'painel';
+function rota() {
+  let v = location.hash.slice(1);
+  if (!VIEWS[v] || (v === 'acessos' && !(SESSAO && SESSAO.admin))) v = 'painel';
+  atual = v;
+  document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
+  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.v === v));
+  $('filtros').hidden = v === 'acessos';
+  atualizar();
+}
+function atualizar() {
+  if (!R.length) return;
+  pagina = 0;
+  $('fIni').value = F.ini; $('fFim').value = F.fim;
+  chips(); VIEWS[atual]();
+}
+window.addEventListener('hashchange', () => { if (SESSAO) rota(); });
+function miniHeat() {
+  const mx = Array(7 * 24).fill(0); R.forEach(r => r.hr >= 0 && mx[r.dow * 24 + r.hr]++);
+  const m = Math.max(...mx); $('miniHeat').innerHTML = mx.map(v => `<span style="opacity:${(0.08 + v / m * .9).toFixed(2)}"></span>`).join('');
+}
+// pré-carrega o mosaico da tela de login só na demonstração (em produção a página não tem dados antes do login)
+if (CONFIG.DEMO && window.DADOS_OCORRENCIAS) preparar(window.DADOS_OCORRENCIAS);
+else if (CONFIG.DEMO) fetch('dados_ocorrencias.json').then(r => r.json()).then(d => { if (!R.length) preparar(d); }).catch(() => {});
+}
+</script>
