@@ -405,7 +405,7 @@ html,body{overflow-x:hidden}
 </div>
 
 <div id="externo" hidden style="position:fixed;inset:0;z-index:110;display:flex;flex-direction:column;background:var(--obs-surface-card)">
- <div style="height:48px;flex:none;display:flex;align-items:center;gap:14px;padding:0 16px;background:var(--obs-brand-navy);color:var(--obs-text-on-dark);font-size:13px"><b>JOP</b><span id="externo-titulo" style="color:var(--obs-brand-yellow);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:12px"></span><span style="flex:1"></span><span id="externo-usuario"></span><button class="obs-btn obs-btn--sm" id="externo-sair" type="button" style="color:var(--obs-text-on-dark);border-color:var(--obs-text-on-dark-muted)">Sair</button></div>
+ <div style="height:48px;flex:none;display:flex;align-items:center;gap:14px;padding:0 16px;background:var(--obs-brand-navy);color:var(--obs-text-on-dark);font-size:13px"><b>JOP</b><span id="externo-titulo" style="color:var(--obs-brand-yellow);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:12px"></span><span style="flex:1"></span><span id="externo-usuario"></span><a class="obs-btn obs-btn--sm" id="externo-ajuda" target="_blank" rel="noopener" hidden style="color:var(--obs-text-on-dark);border-color:var(--obs-text-on-dark-muted)">Manual e fichas</a><button class="obs-btn obs-btn--sm" id="externo-sair" type="button" style="color:var(--obs-text-on-dark);border-color:var(--obs-text-on-dark-muted)">Sair</button></div>
  <iframe id="externo-frame" title="Painel" allowfullscreen="true" style="flex:1;border:0;width:100%"></iframe>
 </div>
 
@@ -448,7 +448,7 @@ html,body{overflow-x:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 </div>
 
-<script>window.CFG={"API_URL":"https://script.google.com/macros/s/AKfycbyxCI6HMBKEepPhN2TxllZEWUIb144FMfYG8d3qUOhe9Dnkw7nBYIOTLorsUXAQ3TA4Ow/exec","PAINEL":"CRIMINALIDADE","ARQUIVO_DADOS":"dados.bin","URL_OCORRENCIAS":"","INATIVIDADE_MIN":30,"DEMO":[]};</script>
+<script>window.CFG={"API_URL":"https://script.google.com/macros/s/AKfycbyxCI6HMBKEepPhN2TxllZEWUIb144FMfYG8d3qUOhe9Dnkw7nBYIOTLorsUXAQ3TA4Ow/exec","PAINEL":"CRIMINALIDADE","ARQUIVO_DADOS":"dados.bin","URL_OCORRENCIAS":"","INATIVIDADE_MIN":30,"DEMO":[],"DOCS":[{"painel":"Criminalidade","titulo":"Manual de uso do painel","ok":true,"href":"documentos/Manual_de_Uso_Painel_de_Criminalidade.pdf"},{"painel":"Criminalidade","titulo":"Fichas dos indicadores","ok":true,"href":"documentos/Fichas_Indicadores_Criminalidade.pdf"},{"painel":"Criminalidade","titulo":"Como acessar o painel","ok":true,"href":"documentos/Como_acessar_o_Painel_de_Criminalidade.pdf"},{"painel":"Ocorrências","titulo":"Manual de uso do painel","ok":true,"href":"documentos/Manual_de_Uso_Painel_de_Ocorrencias.pdf"},{"painel":"Ocorrências","titulo":"Fichas dos indicadores","ok":true,"href":"documentos/Fichas_Indicadores_Ocorrencias.pdf"}]};</script>
 <script>/* Gestão da Gente · Segurança com foco em Resultados — painel HTML (proposta)
    Dados agregados por indicador x mês x bairro x categoria; tudo é calculado no navegador. */
 (function () {
@@ -553,6 +553,7 @@ var ICO = {
   logradouros: '<path d="M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/>',
   metodologia: '<path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6M9 18h4"/>',
   bairros: '<path d="M3 21h18M5 21V9l5-3v15M10 21V4l9 4v13"/><path d="M13 10h3M13 13h3M13 16h3"/>',
+  ajuda: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/>',
   ocorrencias: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M8 14h3M8 17h6"/>',
   play: '<path d="M8 5.5v13l10.5-6.5z"/>', pause: '<path d="M8.5 5.5v13M15.5 5.5v13"/>', prev: '<path d="M15 6l-6 6 6 6"/>', next: '<path d="M9 6l6 6-6 6"/>', close: '<path d="M6 6l12 12M18 6L6 18"/>',
   sair: '<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4M6 12h10"/>', tela: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
@@ -952,7 +953,7 @@ document.addEventListener('click', function (e) {
 var PAGS = [
   { id: 'inicio', nome: 'Visão geral' }, { id: 'vida', nome: 'Crimes contra a vida', curto: 'Contra a vida', cls: 't-vida' }, { id: 'patrimonio', nome: 'Patrimônio', cls: 't-patrimonio' },
   { id: 'mulher', nome: 'Violência contra a mulher', curto: 'Mulher', cls: 'mulher' }, { id: 'outras', nome: 'Dignidade sexual e outras violências', curto: 'Outras violências', cls: 't-outras' },
-  { id: 'territorio', nome: 'Territórios' }, { id: 'bairros', nome: 'Análise de bairros', curto: 'Bairros' }, { id: 'logradouros', nome: 'Logradouros' }, { id: 'ocorrencias', nome: 'Painel de Ocorrências', curto: 'Ocorrências' }, { id: 'metodologia', nome: 'Metodologia' }];
+  { id: 'territorio', nome: 'Territórios' }, { id: 'bairros', nome: 'Análise de bairros', curto: 'Bairros' }, { id: 'logradouros', nome: 'Logradouros' }, { id: 'ocorrencias', nome: 'Painel de Ocorrências', curto: 'Ocorrências' }, { id: 'metodologia', nome: 'Metodologia' }, { id: 'ajuda', nome: 'Ajuda: manual e fichas', curto: 'Ajuda' }];
 function cabecalho(over, titulo, texto) {
   return '<header class="cab"><div><p class="obs-overline">' + over + '</p><h1>' + titulo + '</h1><p>' + texto + '</p></div><div class="quando">Dados de jan/2016 a ' + MES[ultMes() - 1] + '/' + ultAno() + '<br>Fonte: SDS/PE · base atualizada em ' + new Date(D.meta.gerado + 'T12:00').toLocaleDateString('pt-BR') + '</div></header>';
 }
@@ -1330,7 +1331,17 @@ R.ocorrencias = function () {
     '<div class="grade"><section class="card c8" style="padding:32px"><p class="obs-overline" style="color:var(--obs-brand-blue)">Acesso</p>' +
     '<h2 style="font:700 24px/32px var(--font-heading);margin:6px 0 10px">O Painel de Ocorrências não está liberado para o seu login</h2>' +
     '<p style="margin:0;max-width:70ch">Para ver os dois painéis, o perfil na planilha de acessos precisa ser AMBOS. Peça à SEPOG: avaliacaosepom@gmail.com.</p></section></div>';
-};function popula0(k) { var p = 0; for (var t = 1; t < NT; t++) p += T[t][k]; return p; }
+};R.ajuda = function () {
+  var docs = (window.CFG || {}).DOCS || [], h = cabecalho('Ajuda', 'Manual de uso e fichas dos indicadores', 'Documentos de apoio dos painéis de Criminalidade e de Ocorrências. Abrem em uma nova aba. A página Metodologia resume as regras de cálculo.') + '<div class="grade">';
+  ['Criminalidade', 'Ocorrências'].forEach(function (p) {
+    var ds = docs.filter(function (d) { return d.painel === p; });
+    h += '<section class="card c6" style="padding:24px"><p class="obs-overline" style="color:var(--acc)">Painel de ' + p + '</p><h2 style="font:700 20px/28px var(--font-heading);margin:6px 0 14px">Documentos</h2>' +
+      ds.map(function (d) { return '<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--obs-border-default)"><span style="flex:1;font-weight:600">' + esc(d.titulo) + '</span>' +
+        (d.ok ? '<a class="obs-btn obs-btn--secondary obs-btn--sm" href="' + esc(d.href) + '" target="_blank" rel="noopener">Abrir</a>' : '<span class="pill neu">Em preparação</span>') + '</div>'; }).join('') + '</section>';
+  });
+  return h + '</div><p class="completude" style="margin-top:12px">Dúvidas, novo acesso ou nova senha: avaliacaosepom@gmail.com.</p>';
+};
+function popula0(k) { var p = 0; for (var t = 1; t < NT; t++) p += T[t][k]; return p; }
 
 /* ------------------------------------------------------------------ ficha do bairro (gaveta) */
 function abrirBairro(t) {
@@ -1571,6 +1582,8 @@ document.addEventListener('painel:entrar', function (e) { iniciar(e.detail && e.
         if (ehOcorr && k) url += '&n=' + encodeURIComponent(r.nome || nome);   // painel de Ocorrências (HTML), aberto com a chave dele
         // outro painel do perfil (Ocorrências, em Power BI) ou chave ainda não configurada: abre como o portal antigo
         $('externo-titulo').textContent = r.rotulo || id; $('externo-usuario').textContent = r.nome || nome;
+        var md = (CFG.DOCS || []).filter(function (d) { return d.painel === 'Ocorrências' && d.ok; })[0];   // manual de Ocorrências, quando existir
+        if (md) { $('externo-ajuda').href = md.href; $('externo-ajuda').hidden = false; }
         $('externo-frame').src = url; $('externo').hidden = false; $('login').hidden = true;
       }
     }).catch(function () { erro('Falha de comunicação. Tente novamente.'); });
